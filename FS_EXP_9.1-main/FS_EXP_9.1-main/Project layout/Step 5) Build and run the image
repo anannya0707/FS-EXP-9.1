@@ -1,0 +1,51 @@
+From the project root (my-react-app):
+
+docker build -t react-nginx-multi:latest .
+docker run --rm -it -p 8080:80 react-nginx-multi:latest
+Open http://localhost:8080 and you should see your React app. Try clicking the “Test SPA routing” link to confirm Nginx routes back to index.html.
+
+Optional: docker-compose
+Create docker-compose.yml (handy during development):
+
+docker-compose.yml:
+services:
+web:
+image: react-nginx-multi:latest
+build: .
+ports:
+- "8080:80"
+restart: unless-stopped
+Then run:
+
+docker compose up --build
+Verify image size benefit
+For comparison, here’s a “single-stage” Node image that installs dependencies and serves with “serve” (bigger image), so you can compare sizes:
+
+Dockerfile.node (save alongside Dockerfile):
+FROM node:20-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci && npm install -g serve
+COPY . .
+RUN npm run build
+EXPOSE 3000
+CMD ["serve", "-s", "build", "-l", "3000"]
+Build both and compare:
+
+docker build -t react-node-single:latest -f Dockerfile.node .
+docker build -t react-nginx-multi:latest -f Dockerfile .
+docker images | grep react-
+You’ll see react-nginx-multi is significantly smaller because:
+
+Build deps live only in the builder image
+Final image is just Nginx + static files
+Troubleshooting
+
+Port in use: Change -p 8080:80 to another host port (e.g., 3000:80).
+Permissions on Windows: Ensure project is not in a protected path requiring admin.
+CRA memory: If build fails in low-memory environments, try closing other apps or adding swap.
+That’s it! You now have:
+
+A production-ready, multi-stage Docker image
+A smaller final image served by Nginx
+A clean separation between build and runtime stages

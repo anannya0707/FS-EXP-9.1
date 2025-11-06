@@ -1,0 +1,23 @@
+Run these in a terminal:
+
+npx create-react-app my-react-app
+cd my-react-app
+Optional: Update src/App.js to show it’s working:
+
+Replace src/App.js with:
+import React from 'react';
+import './App.css';
+
+function App() {
+return (
+<div className="App">
+<header className="App-header">
+<h1>React + Docker + Nginx</h1>
+<p>Multi-stage build ✅ Smaller image ✅</p>
+<a href="/non-existent-route">Test SPA routing</a>
+</header>
+</div>
+);
+}
+
+export default App;
